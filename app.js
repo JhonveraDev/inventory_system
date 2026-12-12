@@ -5,11 +5,15 @@ const inventoryGrid = document.querySelector('#inventory-grid');
 const slots = document.querySelectorAll('.slot');
 const status = document.querySelector('#drag-status');
 const slotSymbols = { amulet: '⌁', ring: '◉', weapon: '⚔', boots: '♧', hat: '♙', cape: '♧', belt: '⌘', shield: '⬡' };
+let touchDrag = null;
 
 function itemMarkup(item, compact = false) {
   const bonuses = Object.entries(item.stats).map(([stat, amount]) => `+${amount} ${stat}`).join(' · ') || 'Consumible';
+  const visual = item.image
+    ? `<img class="item-image" src="${item.image}" alt="${item.name}" draggable="false">`
+    : `<span class="item-icon">${item.icon}</span>`;
   return `<article class="item ${item.rarity} ${compact ? 'equipped-item' : ''}" draggable="true" data-id="${item.id}" title="${item.name}: ${bonuses}">
-    <span class="item-icon">${item.icon}</span>${compact ? '' : `<span class="item-name">${item.name}</span>`}
+    ${visual}
   </article>`;
 }
 
@@ -37,7 +41,51 @@ function bindItems() {
       element.classList.add('dragging');
     });
     element.addEventListener('dragend', event => element.classList.remove('dragging'));
+    element.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse') return;
+      event.preventDefault();
+      touchDrag = { id: element.dataset.id, pointerId: event.pointerId, element };
+      element.setPointerCapture(event.pointerId);
+      element.classList.add('dragging');
+      status.textContent = 'Suelta el objeto en una ranura';
+    });
+    element.addEventListener('pointermove', event => {
+      if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
+      clearDropHighlight();
+      const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('.slot');
+      if (slot) slot.classList.add('over');
+    });
+    element.addEventListener('pointerup', event => {
+      if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
+      const item = items.find(entry => entry.id === touchDrag.id);
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const slot = target?.closest('.slot');
+      const backpack = target?.closest('#inventory-grid');
+      clearDropHighlight();
+      element.classList.remove('dragging');
+      touchDrag = null;
+      if (item && slot) equip(item, slot.dataset.slot);
+      if (item && backpack) returnToInventory(item);
+    });
+    element.addEventListener('pointercancel', () => {
+      clearDropHighlight();
+      element.classList.remove('dragging');
+      touchDrag = null;
+    });
   });
+}
+
+function clearDropHighlight() {
+  document.querySelectorAll('.slot.over').forEach(slot => slot.classList.remove('over'));
+}
+
+function returnToInventory(item) {
+  const slotName = Object.keys(equipped).find(key => equipped[key].id === item.id);
+  if (!slotName) return;
+  delete equipped[slotName];
+  inventory.push(item);
+  status.textContent = `${item.name} guardado`;
+  renderInventory(); renderSlots(); updateStats();
 }
 
 function updateStats() {
@@ -78,8 +126,7 @@ inventoryGrid.addEventListener('dragover', event => event.preventDefault());
 inventoryGrid.addEventListener('drop', event => {
   event.preventDefault();
   const item = items.find(entry => entry.id === event.dataTransfer.getData('text/plain'));
-  const slotName = Object.keys(equipped).find(key => equipped[key].id === item?.id);
-  if (item && slotName) { delete equipped[slotName]; inventory.push(item); status.textContent = `${item.name} guardado`; renderInventory(); renderSlots(); updateStats(); }
+  if (item) returnToInventory(item);
 });
 
 renderInventory(); renderSlots(); updateStats();

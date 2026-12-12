@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Armería de Aventura</title>
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      .item-image { width: 38px; height: 38px; object-fit: contain; pointer-events: none; filter: drop-shadow(1px 2px #000); }
+      .equipped-item .item-image { width: 46px; height: 46px; }
+      .character-image { position: relative; z-index: 1; width: min(210px, 88%); height: 360px; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 4px #090d08); }
+    </style>
   </head>
   <body>
     <main class="game-screen">
@@ -36,7 +41,7 @@
             <div class="slot" data-slot="boots"><span>♧<small>Botas</small></span></div>
           </div>
           <div class="avatar-stage">
-            <div class="glow"></div><div class="avatar">🧝</div>
+            <div class="glow"></div><div class="avatar"><img class="character-image" src="assets/character.png" alt="Personaje equipable"></div>
             <p id="drag-status">Arrastra un objeto</p>
           </div>
           <div class="slots right-slots">
