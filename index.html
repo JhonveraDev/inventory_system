@@ -10,6 +10,8 @@
       .equipped-item .item-image { width: 46px; height: 46px; }
       .character-image { position: relative; z-index: 1; width: min(210px, 88%); height: 360px; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 4px #090d08); }
       .character-panel, .equipment-panel, .inventory-panel { min-height: 750px; }
+      .window { box-shadow: 0 14px 35px #000a; }
+      .window::after { display: none; }
       .equipment-layout { position: relative; display: block; min-height: 480px; padding: 0; }
       .equipment-layout .slots { position: absolute; top: 25px; width: 62px; gap: 10px; z-index: 2; }
       .equipment-layout .left-slots { left: 18px; }.equipment-layout .right-slots { right: 18px; }
@@ -19,8 +21,10 @@
       .combat-slots, .companion-slots { position: absolute; top: 315px; display: flex; gap: 9px; }.combat-slots { left: 18px; }.companion-slots { right: 18px; }
       .aux-slot, .relic-slot { width: 62px; height: 62px; display: grid; place-items: center; border: 3px solid #262d21; border-radius: 5px; box-shadow: inset 0 0 0 1px #4b513f; background: linear-gradient(145deg, #242a20, #11150f); color: #4d5544; font-size: 25px; }
       .relic-slots { position: absolute; bottom: 15px; left: 50%; display: grid; grid-template-columns: repeat(7, 47px); gap: 5px; transform: translateX(-50%); }.relic-slot { width: 47px; height: 47px; font-size: 21px; }
-      .item-inspector { min-height: 205px; margin: 0 12px 12px; padding: 12px; border: 1px solid #070906; outline-offset: -4px; background: linear-gradient(135deg, #1c211b, #11150f); }
-      .item-inspector.empty { display: grid; place-items: center; color: #77806a; font-size: 11px; text-align: center; }
+      .item-inspector { position: relative; min-height: 207px; margin: 0 5px 5px; padding: 15px; overflow: hidden; border: 1px solid #080a07; box-shadow: inset 0 0 0 1px #3c4537, inset 0 0 28px #000c; background: radial-gradient(ellipse at 35% 80%, #3b413422 0, transparent 58%), linear-gradient(135deg, #20251f 0%, #171c16 48%, #10130f 100%); }
+      .item-inspector::before { content: ""; position: absolute; inset: 5px; pointer-events: none; border: 1px solid #1b2119; box-shadow: inset 0 0 18px #0008; }
+      .item-inspector::after { content: ""; position: absolute; right: 13px; bottom: 10px; width: 54px; height: 30px; opacity: .22; pointer-events: none; background: radial-gradient(ellipse at 8% 100%, transparent 0 44%, #626b5333 46% 48%, transparent 50%), radial-gradient(ellipse at 50% 100%, transparent 0 42%, #626b5333 44% 46%, transparent 48%); }
+      .item-inspector.empty { color: transparent; }
       .item-preview { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: start; }
       .preview-image { width: 76px; height: 76px; display: grid; place-items: center; border: 2px solid #48503e; background: #171c15; }
       .preview-image img { width: 62px; height: 62px; object-fit: contain; }
@@ -70,7 +74,7 @@
           <div class="companion-slots"><div class="aux-slot">♚</div><div class="aux-slot">♞</div></div>
           <div class="relic-slots"><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">✦</div></div>
         </div>
-        <aside class="item-inspector empty" id="item-inspector">Haz clic en un objeto de la mochila para consultar sus características.</aside>
+        <aside class="item-inspector empty" id="item-inspector" aria-label="Selecciona un objeto para ver sus características"></aside>
       </section>
 
       <section class="window inventory-panel">
