@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Armería de Aventura</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-screen">
+      <div class="ambient-shade"></div>
+      <section class="window character-panel">
+        <header class="window-title"><span class="title-gem">✦</span> CARACTERÍSTICAS <b class="close">×</b></header>
+        <nav class="character-tabs"><button class="selected">Simplifié</button><button>Détails</button></nav>
+        <div class="hero-card">
+          <div class="portrait"><span>🧙</span></div>
+          <div><h1>Aria Ventisca</h1><p>Niveau 12</p><p class="class-name">Exploradora del bosque</p><small>🏆 2 500 puntos</small></div>
+        </div>
+        <div class="bars">
+          <label>Experiencia <span><i style="width: 72%"></i></span></label>
+          <label>Energía <span class="energy"><i style="width: 88%"></i></span></label>
+        </div>
+        <div class="stat-summary quick-stats"><div><span>♥ Punto de vida (PV)</span><strong>220</strong><em></em></div><div><span>✦ Punto de acción (PA)</span><strong>8</strong><em></em></div><div><span>✧ Punto de movimiento (PM)</span><strong>4</strong><em></em></div></div>
+        <div class="stat-summary" id="stat-summary"></div>
+        <div class="allocation">Puntos a repartir: <strong>30</strong></div>
+        <p class="hint">Arrastra un objeto desde la mochila a una ranura.</p>
+      </section>
+
+      <section class="window equipment-panel">
+        <header class="window-title"><span class="bag-emblem">♜</span> EQUIPAMIENTO <b class="close">×</b></header>
+        <div class="equipment-layout">
+          <div class="slots left-slots">
+            <div class="slot" data-slot="amulet"><span>⌁<small>Amuleto</small></span></div>
+            <div class="slot" data-slot="ring"><span>◉<small>Anillo</small></span></div>
+            <div class="slot" data-slot="weapon"><span>⚔<small>Arma</small></span></div>
+            <div class="slot" data-slot="boots"><span>♧<small>Botas</small></span></div>
+          </div>
+          <div class="avatar-stage">
+            <div class="glow"></div><div class="avatar">🧝</div>
+            <p id="drag-status">Arrastra un objeto</p>
+          </div>
+          <div class="slots right-slots">
+            <div class="slot" data-slot="hat"><span>♙<small>Casco</small></span></div>
+            <div class="slot" data-slot="cape"><span>♧<small>Capa</small></span></div>
+            <div class="slot" data-slot="belt"><span>⌘<small>Cinturón</small></span></div>
+            <div class="slot" data-slot="shield"><span>⬡<small>Escudo</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="window inventory-panel">
+        <header class="window-title inventory-title">MOCHILA <b class="close">×</b></header>
+        <div class="category-icons"><button class="active">∞</button><button>⚔</button><button>♙</button><button>✿</button><button>⚿</button></div>
+        <div class="filters"><span>Todas las categorías</span><b>▼</b></div>
+        <div class="inventory-grid" id="inventory-grid"></div>
+        <footer>◈ Arrastra para equipar <strong id="gold">1 248 K</strong></footer>
+      </section>
+    </main>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

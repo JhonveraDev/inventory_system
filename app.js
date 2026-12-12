@@ -1,0 +1,85 @@
+const inventory = [...items];
+const equipped = {};
+const statSummary = document.querySelector('#stat-summary');
+const inventoryGrid = document.querySelector('#inventory-grid');
+const slots = document.querySelectorAll('.slot');
+const status = document.querySelector('#drag-status');
+const slotSymbols = { amulet: '⌁', ring: '◉', weapon: '⚔', boots: '♧', hat: '♙', cape: '♧', belt: '⌘', shield: '⬡' };
+
+function itemMarkup(item, compact = false) {
+  const bonuses = Object.entries(item.stats).map(([stat, amount]) => `+${amount} ${stat}`).join(' · ') || 'Consumible';
+  return `<article class="item ${item.rarity} ${compact ? 'equipped-item' : ''}" draggable="true" data-id="${item.id}" title="${item.name}: ${bonuses}">
+    <span class="item-icon">${item.icon}</span>${compact ? '' : `<span class="item-name">${item.name}</span>`}
+  </article>`;
+}
+
+function renderInventory() {
+  const vacantCells = Math.max(0, 35 - inventory.length);
+  inventoryGrid.innerHTML = inventory.map(item => itemMarkup(item)).join('') + '<div class="empty-cell"></div>'.repeat(vacantCells);
+  document.querySelector('#item-count').textContent = `${inventory.length}/24`;
+  bindItems();
+}
+
+function renderSlots() {
+  slots.forEach(slot => {
+    const item = equipped[slot.dataset.slot];
+    slot.innerHTML = item ? itemMarkup(item, true) : `<span>${slotSymbols[slot.dataset.slot]}<small>${slot.dataset.slot}</small></span>`;
+    slot.classList.toggle('occupied', Boolean(item));
+  });
+  bindItems();
+}
+
+function bindItems() {
+  document.querySelectorAll('.item').forEach(element => {
+    element.addEventListener('dragstart', event => {
+      event.dataTransfer.setData('text/plain', element.dataset.id);
+      event.dataTransfer.effectAllowed = 'move';
+      element.classList.add('dragging');
+    });
+    element.addEventListener('dragend', event => element.classList.remove('dragging'));
+  });
+}
+
+function updateStats() {
+  const result = { ...baseStats };
+  Object.values(equipped).forEach(item => Object.entries(item.stats).forEach(([stat, amount]) => result[stat] += amount));
+  statSummary.innerHTML = Object.entries(result).map(([stat, value]) => {
+    const increase = value - baseStats[stat];
+    return `<div><span>${stat}</span><strong>${value}</strong>${increase ? `<em>+${increase}</em>` : ''}</div>`;
+  }).join('');
+}
+
+function equip(item, targetSlot) {
+  if (item.slot !== targetSlot) {
+    status.textContent = item.slot === 'consumable' ? 'Los consumibles no se equipan' : `Este objeto va en: ${item.slot}`;
+    return;
+  }
+  const previous = equipped[targetSlot];
+  if (previous) inventory.push(previous);
+  const index = inventory.findIndex(entry => entry.id === item.id);
+  if (index !== -1) inventory.splice(index, 1);
+  else Object.keys(equipped).forEach(key => { if (equipped[key]?.id === item.id) delete equipped[key]; });
+  equipped[targetSlot] = item;
+  status.textContent = `${item.name} equipado`;
+  renderInventory(); renderSlots(); updateStats();
+}
+
+slots.forEach(slot => {
+  slot.addEventListener('dragover', event => { event.preventDefault(); slot.classList.add('over'); });
+  slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+  slot.addEventListener('drop', event => {
+    event.preventDefault(); slot.classList.remove('over');
+    const item = items.find(entry => entry.id === event.dataTransfer.getData('text/plain'));
+    if (item) equip(item, slot.dataset.slot);
+  });
+});
+
+inventoryGrid.addEventListener('dragover', event => event.preventDefault());
+inventoryGrid.addEventListener('drop', event => {
+  event.preventDefault();
+  const item = items.find(entry => entry.id === event.dataTransfer.getData('text/plain'));
+  const slotName = Object.keys(equipped).find(key => equipped[key].id === item?.id);
+  if (item && slotName) { delete equipped[slotName]; inventory.push(item); status.textContent = `${item.name} guardado`; renderInventory(); renderSlots(); updateStats(); }
+});
+
+renderInventory(); renderSlots(); updateStats();
