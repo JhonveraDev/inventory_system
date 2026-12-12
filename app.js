@@ -2,8 +2,9 @@ const inventory = [...items];
 const equipped = {};
 const statSummary = document.querySelector('#stat-summary');
 const inventoryGrid = document.querySelector('#inventory-grid');
-const slots = document.querySelectorAll('.slot');
+const slots = document.querySelectorAll('.slot[data-slot]');
 const status = document.querySelector('#drag-status');
+const itemInspector = document.querySelector('#item-inspector');
 const slotSymbols = { amulet: '⌁', ring: '◉', weapon: '⚔', boots: '♧', hat: '♙', cape: '♧', belt: '⌘', shield: '⬡' };
 let touchDrag = null;
 
@@ -41,6 +42,10 @@ function bindItems() {
       element.classList.add('dragging');
     });
     element.addEventListener('dragend', event => element.classList.remove('dragging'));
+    element.addEventListener('click', () => {
+      const item = items.find(entry => entry.id === element.dataset.id);
+      if (item) showItemPreview(item);
+    });
     element.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse') return;
       event.preventDefault();
@@ -52,14 +57,14 @@ function bindItems() {
     element.addEventListener('pointermove', event => {
       if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
       clearDropHighlight();
-      const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('.slot');
+      const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('.slot[data-slot]');
       if (slot) slot.classList.add('over');
     });
     element.addEventListener('pointerup', event => {
       if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
       const item = items.find(entry => entry.id === touchDrag.id);
       const target = document.elementFromPoint(event.clientX, event.clientY);
-      const slot = target?.closest('.slot');
+      const slot = target?.closest('.slot[data-slot]');
       const backpack = target?.closest('#inventory-grid');
       clearDropHighlight();
       element.classList.remove('dragging');
@@ -73,6 +78,20 @@ function bindItems() {
       touchDrag = null;
     });
   });
+}
+
+function showItemPreview(item) {
+  const bonuses = Object.entries(item.stats);
+  const image = item.image
+    ? `<img src="${item.image}" alt="${item.name}">`
+    : `<span class="item-icon">${item.icon}</span>`;
+  itemInspector.classList.remove('empty');
+  itemInspector.innerHTML = `<div class="item-preview">
+    <div class="preview-image ${item.rarity}">${image}</div>
+    <div><h2 class="preview-title">${item.name}</h2><p class="preview-type">${item.slot} · ${item.rarity}</p>
+      <div class="preview-bonuses">${bonuses.map(([stat, amount]) => `<span>+${amount} ${stat}</span>`).join('') || '<span>Sin bonificaciones</span>'}</div>
+    </div>
+  </div>`;
 }
 
 function clearDropHighlight() {

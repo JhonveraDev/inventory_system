@@ -9,6 +9,23 @@
       .item-image { width: 38px; height: 38px; object-fit: contain; pointer-events: none; filter: drop-shadow(1px 2px #000); }
       .equipped-item .item-image { width: 46px; height: 46px; }
       .character-image { position: relative; z-index: 1; width: min(210px, 88%); height: 360px; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 4px #090d08); }
+      .character-panel, .equipment-panel, .inventory-panel { min-height: 750px; }
+      .equipment-layout { position: relative; display: block; min-height: 480px; padding: 0; }
+      .equipment-layout .slots { position: absolute; top: 25px; width: 62px; gap: 10px; z-index: 2; }
+      .equipment-layout .left-slots { left: 18px; }.equipment-layout .right-slots { right: 18px; }
+      .equipment-layout .slot { width: 62px; height: 62px; flex: none; }
+      .equipment-layout .avatar-stage { position: absolute; top: 28px; left: 50%; width: 225px; height: 288px; transform: translateX(-50%); }
+      .equipment-layout .character-image { height: 282px; width: 190px; }.equipment-layout .avatar-stage p { position: absolute; bottom: -7px; }
+      .combat-slots, .companion-slots { position: absolute; top: 315px; display: flex; gap: 9px; }.combat-slots { left: 18px; }.companion-slots { right: 18px; }
+      .aux-slot, .relic-slot { width: 62px; height: 62px; display: grid; place-items: center; border: 3px solid #262d21; border-radius: 5px; box-shadow: inset 0 0 0 1px #4b513f; background: linear-gradient(145deg, #242a20, #11150f); color: #4d5544; font-size: 25px; }
+      .relic-slots { position: absolute; bottom: 15px; left: 50%; display: grid; grid-template-columns: repeat(7, 47px); gap: 5px; transform: translateX(-50%); }.relic-slot { width: 47px; height: 47px; font-size: 21px; }
+      .item-inspector { min-height: 205px; margin: 0 12px 12px; padding: 13px; border: 2px solid #090b08; box-shadow: inset 0 0 0 2px #41483a, inset 0 0 35px #000; background: linear-gradient(135deg, #20261e, #10140f); }
+      .item-inspector.empty { display: grid; place-items: center; color: #7d866d; font-size: 12px; text-align: center; }
+      .item-preview { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: start; }
+      .preview-image { width: 76px; height: 76px; display: grid; place-items: center; border: 2px solid #48503e; background: #171c15; }
+      .preview-image img { width: 62px; height: 62px; object-fit: contain; }
+      .preview-title { margin: 0; color: #f4d63f; font-size: 15px; }.preview-type { margin: 3px 0 10px; color: #bdc5aa; font-size: 11px; text-transform: capitalize; }
+      .preview-bonuses { display: flex; flex-wrap: wrap; gap: 5px; }.preview-bonuses span { padding: 3px 6px; color: #d9f000; border: 1px solid #596148; background: #293121; font-size: 11px; }
     </style>
   </head>
   <body>
@@ -35,9 +52,9 @@
         <header class="window-title"><span class="bag-emblem">♜</span> EQUIPAMIENTO <b class="close">×</b></header>
         <div class="equipment-layout">
           <div class="slots left-slots">
+            <div class="slot" data-slot="hat"><span>♙<small>Casco</small></span></div>
             <div class="slot" data-slot="amulet"><span>⌁<small>Amuleto</small></span></div>
             <div class="slot" data-slot="ring"><span>◉<small>Anillo</small></span></div>
-            <div class="slot" data-slot="weapon"><span>⚔<small>Arma</small></span></div>
             <div class="slot" data-slot="boots"><span>♧<small>Botas</small></span></div>
           </div>
           <div class="avatar-stage">
@@ -45,12 +62,15 @@
             <p id="drag-status">Arrastra un objeto</p>
           </div>
           <div class="slots right-slots">
-            <div class="slot" data-slot="hat"><span>♙<small>Casco</small></span></div>
             <div class="slot" data-slot="cape"><span>♧<small>Capa</small></span></div>
             <div class="slot" data-slot="belt"><span>⌘<small>Cinturón</small></span></div>
             <div class="slot" data-slot="shield"><span>⬡<small>Escudo</small></span></div>
           </div>
+          <div class="combat-slots"><div class="slot" data-slot="weapon"><span>⚔<small>Arma</small></span></div><div class="aux-slot">⬡</div></div>
+          <div class="companion-slots"><div class="aux-slot">♚</div><div class="aux-slot">♞</div></div>
+          <div class="relic-slots"><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">◉</div><div class="relic-slot">✦</div></div>
         </div>
+        <aside class="item-inspector empty" id="item-inspector">Haz clic en un objeto de la mochila para consultar sus características.</aside>
       </section>
 
       <section class="window inventory-panel">
