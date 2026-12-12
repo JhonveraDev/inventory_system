@@ -28,7 +28,7 @@ function renderInventory() {
 function renderSlots() {
   slots.forEach(slot => {
     const item = equipped[slot.dataset.slot];
-    slot.innerHTML = item ? itemMarkup(item, true) : `<span>${slotSymbols[slot.dataset.slot]}<small>${slot.dataset.slot}</small></span>`;
+    slot.innerHTML = item ? itemMarkup(item, true) : `<span>${slotSymbols[slot.dataset.slot]}</span>`;
     slot.classList.toggle('occupied', Boolean(item));
   });
   bindItems();
